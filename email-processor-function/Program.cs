@@ -13,5 +13,6 @@ builder.Services
     .ConfigureFunctionsApplicationInsights();
 builder.Services.AddHttpClient<IOpenAiWorkflowService, OpenAiWorkflowService>();
 builder.Services.AddScoped<IGraphEmailReader, GraphEmailReader>();
+builder.Services.AddScoped<email_processor_function.Services.PdfForm.PdfFormEmailProcessor>();
 
 builder.Build().Run();
