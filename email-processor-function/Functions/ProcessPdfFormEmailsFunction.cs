@@ -18,7 +18,7 @@ public class ProcessPdfFormEmailsFunction
     }
 
     [Function("ProcessPdfFormEmails")]
-    public async Task Run([TimerTrigger("0 * * * * *")] TimerInfo timer, CancellationToken cancellationToken)
+    public async Task Run([TimerTrigger("0 */5 * * * *")] TimerInfo timer, CancellationToken cancellationToken)
     {
         _logger.LogInformation("PDF form email processing started at {TimestampUtc}.", DateTime.UtcNow);
         try
