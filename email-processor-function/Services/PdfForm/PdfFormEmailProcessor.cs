@@ -28,7 +28,9 @@ public sealed class PdfFormEmailProcessor
     private static readonly string[] DefaultSenders =
     {
         "lpearson@lcc-lowestoft.co.uk",
-        "leezil@itsystemsolutions.co.uk"
+        "leezil@itsystemsolutions.co.uk",
+        "brent@itsson.co.uk",
+        "brent@itsystemsolutions.co.uk"
     };
 
     private static readonly HashSet<string> ExcludedFolderNames = new(StringComparer.OrdinalIgnoreCase)
@@ -274,7 +276,7 @@ public sealed class PdfFormEmailProcessor
 
         var outputName = Path.GetFileNameWithoutExtension(source.Name) + CompletedSuffix;
         var body = new StringBuilder()
-            .AppendLine("Hi Leezil,")
+            .AppendLine(Greeting(message))
             .AppendLine()
             .AppendLine($"Please find the completed PDF form attached: {outputName}.")
             .AppendLine()
@@ -331,7 +333,7 @@ public sealed class PdfFormEmailProcessor
             return;
         }
 
-        var body = $"Hi Leezil,{Environment.NewLine}{Environment.NewLine}{FailureMarker}{Environment.NewLine}{reason}";
+        var body = $"{Greeting(message)}{Environment.NewLine}{Environment.NewLine}{FailureMarker}{Environment.NewLine}{reason}";
         await SendReplyAsync(graphClient, mailbox, message, sender, body, null, cancellationToken);
         await SetCategoryAsync(graphClient, mailbox, message, FailedCategory, cancellationToken);
         _logger.LogWarning("Sent a PDF form failure reply to {Sender} for email {MessageId}: {Reason}", sender, message.Id, reason);
@@ -644,6 +646,18 @@ public sealed class PdfFormEmailProcessor
     private static bool HasExtension(string name, string extension)
     {
         return Path.GetExtension(name).Equals(extension, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string Greeting(Message message)
+    {
+        var name = message.From?.EmailAddress?.Name?.Trim();
+        if (string.IsNullOrWhiteSpace(name) || name.Contains('@'))
+        {
+            return "Hello,";
+        }
+
+        var first = name.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
+        return $"Hi {first},";
     }
 
     private static bool HasCategory(Message message, string category)
